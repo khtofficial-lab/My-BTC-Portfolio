@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bitcoin Portfolio — แผนเกษียณ</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://code.responsivevoice.org/responsivevoice.js?key=FREE"></script>
+<style>
+/* ══════════════════════════════════════════
+   🍄 MARIO SUNSHINE THEME — Bitcoin Portfolio
+══════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Itim&display=swap');
+
+:root {
+  /* Palette — bright Mario sunshine */
+  --bg:   #e8f4ff;
+  --bg2:  #ffffff;
+  --bg3:  #f0f7ff;
+  --bg4:  #dbeeff;
+  --border: #aed6f8;
+  --border2:#7ec0f0;
+
+  --text:  #1a3a5c;
+  --text2: #4a7aaa;
+  --text3: #8ab0cc;
+
+  --accent: #f7931a;   /* bitcoin orange */
+  --accent2:#ff6b35;
+  --green:  #27ae60;
+  --red:    #e74c3c;
+  --blue:   #2980b9;
+  --purple: #8e44ad;
+  --pink:   #e91e8c;
+
+  --cloud: #ffffff;
+  --sky:   #87ceeb;
+  --grass: #5cb85c;
+  --brick: #c0392b;
+  --coin:  #f1c40f;
+
+  --mono:'Space Mono',monospace;
+  --sans:'IBM Plex Sans Thai',sans-serif;
+  --cute:'Itim',cursive;
+
+  --r:16px; --rs:10px;
+  --shadow: 0 4px 0 rgba(0,80,160,.18);
+  --shadow-sm: 0 2px 0 rgba(0,80,160,.15);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(135,206,235,.4) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(247,147,26,.12) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.6) 0%, transparent 60%);
+  color:var(--text);
+  font-family:var(--sans);font-size:14px;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ── Header ── */
+.hdr{
+  background:linear-gradient(135deg,#e63900,#f7931a,#ffd700);
+  border-bottom:3px solid #c0392b;
+  padding:12px 18px;
+  display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 4px 0 rgba(180,0,0,.35), 0 6px 20px rgba(247,147,26,.3);
+}
+.logo{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,#f7931a,#ffd700);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font:700 18px/1 var(--cute);color:#fff;
+  flex-shrink:0;
+  border:3px solid rgba(255,255,255,.6);
+  box-shadow:0 3px 0 rgba(150,60,0,.4),0 0 15px rgba(255,200,0,.5);
+  animation:logoBounce 2.5s ease-in-out infinite;
+}
+@keyframes logoBounce{
+  0%,100%{transform:translateY(0) rotate(-3deg);}
+  50%{transform:translateY(-3px) rotate(3deg);}
+}
+.hdr-t{font:700 16px/1 var(--cute);color:#fff;letter-spacing:.5px;text-shadow:1px 2px 0 rgba(0,0,0,.25);}
+.hdr-s{font-size:11px;color:rgba(255,255,255,.85);}
+.live{
+  margin-left:auto;
+  display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.25);
+  border:2px solid rgba(255,255,255,.6);
+  border-radius:20px;padding:4px 10px;
+  font:700 10px/1 var(--cute);color:#fff;
+  white-space:nowrap;
+  box-shadow:0 2px 0 rgba(0,0,0,.15);
+}
+.dot{width:7px;height:7px;background:#7fff00;border-radius:50%;animation:blink 1.4s infinite;box-shadow:0 0 6px #7fff00;}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+
+/* ── Tabs ── */
+.tabs{
+  display:flex;
+  background:linear-gradient(135deg,#fff9e6,#fff3cc);
+  border-bottom:3px solid #f7c948;
+  overflow-x:auto;scrollbar-width:none;
+  padding:0 8px;gap:4px;
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  padding:11px 18px;
+  font:600 13px/1 var(--cute);
+  color:var(--text2);cursor:pointer;
+  border-bottom:3px solid transparent;
+  white-space:nowrap;transition:.2s;
+  user-select:none;border-radius:8px 8px 0 0;
+  margin-bottom:-3px;
+}
+.tab.on{color:var(--accent2);border-bottom-color:var(--accent);background:rgba(247,147,26,.12);font-weight:700;}
+.tab:hover:not(.on){color:var(--text);background:rgba(247,180,26,.08);}
+
+/* ── Layout ── */
+.wrap{max-width:1380px;margin:0 auto;padding:16px;}
+.panel{display:none;}.panel.on{display:block;}
+
+/* ── Summary cards ── */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.card{
+  background:linear-gradient(135deg,#ffffff,#f0f9ff);
+  border:3px solid var(--border);
+  border-radius:var(--r);
+  padding:14px 16px;
+  position:relative;overflow:hidden;
+  box-shadow:var(--shadow);
+  transition:transform .2s;
+}
+.card:hover{transform:translateY(-2px);}
+.card::before{
+  content:'';position:absolute;top:-20px;right:-20px;
+  width:70px;height:70px;border-radius:50%;
+  background:radial-gradient(circle,rgba(247,147,26,.15),transparent 70%);
+}
+.card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--coin),var(--green));
+  border-radius:0 0 var(--r) var(--r);
+}
+.cl{font:600 10px/1 var(--cute);color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;}
+.cv{font:700 20px/1.2 var(--mono);color:var(--text);}
+.cv.ac{color:var(--accent);text-shadow:1px 1px 0 rgba(247,147,26,.2);}
+.cv.gr{color:var(--green);text-shadow:1px 1px 0 rgba(39,174,96,.15);}
+.cs{font-size:10px;color:var(--text3);margin-top:3px;}
+
+/* ── Section boxes ── */
+.sec{
+  background:linear-gradient(135deg,#ffffff,#f8fbff);
+  border:3px solid var(--border);
+  border-radius:var(--r);
+  padding:18px;margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.sec-t{
+  font:700 13px/1 var(--cute);
+  color:var(--accent2);
+  letter-spacing:.5px;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-t::before{
+  content:'🌟';font-size:14px;
+  animation:starSpin 4s linear infinite;
+}
+@keyframes starSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+
+/* ── Form fields ── */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{
+  font:600 11px/1 var(--cute);color:var(--text2);
+  display:flex;align-items:center;gap:4px;
+}
+.field input{
+  background:var(--bg3);
+  border:2px solid var(--border2);
+  border-radius:var(--rs);
+  color:var(--text);padding:10px 12px;
+  font-size:15px;font-family:var(--mono);
+  outline:none;transition:all .2s;width:100%;
+}
+.field input:focus{
+  border-color:var(--accent);
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(247,147,26,.18);
+  transform:translateY(-1px);
+}
+.field input::placeholder{color:transparent;}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:8px 16px;border-radius:30px;
+  font:700 12px/1 var(--cute);
+  cursor:pointer;border:none;transition:all .15s;
+  font-family:var(--cute);
+  box-shadow:var(--shadow-sm);
+  user-select:none;
+}
+.btn:active{transform:translateY(2px);box-shadow:none;}
+.btn-g{
+  background:#fff;color:var(--text2);
+  border:2px solid var(--border2);
+}
+.btn-g:hover{color:var(--text);border-color:var(--blue);background:#f0f9ff;}
+.btn-p{
+  background:rgba(142,68,173,.1);color:var(--purple);
+  border:2px solid rgba(142,68,173,.35);
+}
+.btn-p.on{
+  background:linear-gradient(135deg,rgba(142,68,173,.7),rgba(100,30,180,.6));
+  border-color:var(--purple);color:#fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.2),0 0 12px rgba(142,68,173,.25);
+}
+.btn-r{
+  background:rgba(231,76,60,.08);color:var(--red);
+  border:2px solid rgba(231,76,60,.3);
+}
+.btn-r:hover{background:rgba(231,76,60,.15);}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;}
+
+.hint{
+  font-size:11px;line-height:1.65;margin-bottom:10px;
+  padding:10px 12px;background:rgba(247,147,26,.07);
+  border-radius:var(--rs);
+  border:1px dashed rgba(247,147,26,.4);
+  color:var(--text2);
+}
+.hint b{color:var(--accent2);}
+
+/* ── CAGR table ── */
+.tscroll{overflow-x:auto;overflow-y:auto;max-height:420px;border:2px solid var(--border);border-radius:var(--rs);}
+table.cagr{width:100%;border-collapse:collapse;font-size:13px;}
+table.cagr thead th{
+  background:linear-gradient(135deg,#fff9e6,#fff3cc);position:sticky;top:0;z-index:2;
+  padding:10px;text-align:left;
+  font:700 10px/1 var(--cute);color:var(--text2);
+  text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:2px solid var(--border);
+}
+table.cagr td{padding:5px 6px;border-bottom:1px solid rgba(174,214,248,.5);vertical-align:middle;}
+table.cagr tr:hover td{background:rgba(247,147,26,.06);}
+.ce{
+  display:inline-block;min-width:66px;
+  background:var(--bg3);border:2px solid var(--border2);border-radius:8px;
+  color:var(--text);padding:5px 9px;
+  font-size:13px;font-family:var(--mono);text-align:right;
+  outline:none;cursor:text;
+  -webkit-user-select:text;-moz-user-select:text;user-select:text;
+  -webkit-touch-callout:default;
+  transition:all .15s;
+}
+.ce:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(247,147,26,.15);}
+.ce:empty::before{content:'0';color:var(--text3);}
+.ce.flash{animation:fl .35s;}
+@keyframes fl{0%{background:rgba(247,147,26,.35)}100%{background:var(--bg3)}}
+.yn{font-family:var(--cute);font-size:12px;color:var(--text3);}
+.badge{font:700 10px/1 var(--cute);padding:3px 10px;border-radius:20px;}
+.bs{background:rgba(39,174,96,.12);color:var(--green);border:1px solid rgba(39,174,96,.3);}
+.bw{background:rgba(231,76,60,.1);color:var(--red);border:1px solid rgba(231,76,60,.25);}
+
+/* ══════════════════════════════════════
+   ☀️ CHART — MARIO SUNSHINE EFFECTS
+══════════════════════════════════════ */
+.chart-wrapper{position:relative;overflow:hidden;border-radius:var(--r);}
+.chart-bg{
+  position:absolute;inset:0;border-radius:var(--r);
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 80%, rgba(135,206,235,.25) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 20%, rgba(247,147,26,.12) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(39,174,96,.07) 0%, transparent 60%);
+  animation:bgShift 8s ease-in-out infinite alternate;
+}
+@keyframes bgShift{
+  0%{background:radial-gradient(ellipse 60% 50% at 20% 80%, rgba(135,206,235,.25) 0%, transparent 60%),radial-gradient(ellipse 50% 40% at 80% 20%, rgba(247,147,26,.12) 0%, transparent 55%);}
+  100%{background:radial-gradient(ellipse 60% 50% at 80% 20%, rgba(135,206,235,.3) 0%, transparent 60%),radial-gradient(ellipse 50% 40% at 20% 80%, rgba(247,147,26,.15) 0%, transparent 55%);}
+}
+.chart-scanlines{display:none;}
+.chart-glow-bar{
+  position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,#e63900 0%,#f7931a 25%,#ffd700 50%,#27ae60 75%,#2980b9 100%);
+  animation:glowSweep 3.5s ease-in-out infinite;
+  border-radius:var(--r) var(--r) 0 0;
+}
+@keyframes glowSweep{0%,100%{opacity:.8}50%{opacity:1}}
+#particles{position:absolute;inset:0;pointer-events:none;border-radius:var(--r);}
+.cw{position:relative;height:400px;z-index:2;}
+
+/* Chart stats */
+.chart-stats{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.cstat{
+  flex:1;min-width:120px;
+  background:linear-gradient(135deg,#fff9e6,#fffce8);border:2px solid #f7e48a;border-radius:var(--rs);
+  padding:8px 12px;position:relative;overflow:hidden;
+}
+.cstat::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--coin));
+  transform:scaleX(0);transform-origin:left;transition:transform .6s ease;
+}
+.cstat.animate::after{transform:scaleX(1);}
+.cstat-l{font:600 9px/1 var(--cute);color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.cstat-v{font:700 13px/1.4 var(--mono);color:var(--text);margin-top:2px;}
+.chart-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+
+/* Legend */
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;}
+.li{display:flex;align-items:center;gap:5px;font:600 11px/1 var(--cute);color:var(--text2);}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:2px solid rgba(0,0,0,.1);}
+.li-pulse .ld{animation:ledPulse 2s ease-in-out infinite;}
+@keyframes ledPulse{0%,100%{box-shadow:0 0 0 0 rgba(247,147,26,.6)}50%{box-shadow:0 0 0 5px rgba(247,147,26,0)}}
+
+/* ── Tooltip — Mario coin card ── */
+#tip{
+  position:fixed;pointer-events:none;
+  background:linear-gradient(135deg,#fffef0,#fff9d6);
+  border:3px solid #f7c948;
+  border-radius:16px;padding:14px 17px;min-width:220px;
+  font-size:13px;z-index:9999;
+  box-shadow:0 6px 0 rgba(200,150,0,.25), 0 8px 25px rgba(0,0,0,.15),
+             inset 0 1px 0 rgba(255,255,255,.8);
+  opacity:0;
+  transition:opacity .1s;
+}
+#tip.show{opacity:1;}
+#tip::before{
+  content:'🪙';position:absolute;top:-14px;left:14px;
+  font-size:20px;animation:tipBounce .6s ease-out;
+}
+@keyframes tipBounce{0%{transform:translateY(-6px) scale(.7)}80%{transform:translateY(2px) scale(1.1)}100%{transform:translateY(0) scale(1)}}
+#tip-yr{
+  font:700 11px/1 var(--cute);color:var(--accent2);
+  margin-bottom:9px;padding-bottom:8px;
+  border-bottom:2px dashed #f7c948;
+  letter-spacing:.3px;
+}
+.tr{display:flex;justify-content:space-between;gap:14px;margin-bottom:5px;}
+.tl{color:var(--text2);font:600 11px/1 var(--cute);}
+.tv{font:700 12px/1 var(--mono);}
+.tv.ac{color:var(--accent2);}.tv.gr{color:var(--green);}.tv.bl{color:var(--blue);}.tv.pu{color:var(--purple);}
+
+/* Empty state */
+.chart-empty{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  color:var(--text3);font:600 13px/2 var(--cute);gap:8px;z-index:10;pointer-events:none;
+}
+.chart-empty-icon{font-size:36px;animation:emptyFloat 2.5s ease-in-out infinite;}
+@keyframes emptyFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+
+/* ── Mario Runner overlay ── */
+#mario-runner-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:30;border-radius:var(--r);
+}
+.mario-val-pop{
+  position:absolute;
+  font:700 13px/1.4 var(--sans);
+  color:#fff;
+  background:rgba(192,60,0,.92);
+  border:2px solid #f7931a;
+  border-radius:8px;
+  padding:5px 10px;
+  pointer-events:none;
+  white-space:nowrap;
+  z-index:35;
+  text-align:center;
+  animation:mValPop 1.4s cubic-bezier(.2,1.4,.5,1) forwards;
+}
+.mario-val-pop .pop-yr{
+  font-size:11px;color:rgba(255,220,150,1);display:block;margin-bottom:2px;
+}
+.mario-val-pop .pop-val{
+  font-size:14px;font-family:var(--mono);
+}
+@keyframes mValPop{
+  0%  {opacity:0;transform:translateY(0) scale(.5);}
+  20% {opacity:1;transform:translateY(-28px) scale(1.1);}
+  55% {opacity:1;transform:translateY(-42px) scale(1);}
+  100%{opacity:0;transform:translateY(-64px) scale(.85);}
+}
+@keyframes mValPopIn{
+  0%  {opacity:0;transform:translateY(-28px) scale(.6);}
+  100%{opacity:1;transform:translateY(-42px) scale(1);}
+}
+
+/* ── Result table ── */
+.rtscroll{overflow-x:auto;}
+table.rt{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;}
+table.rt thead th{
+  background:linear-gradient(135deg,#fff9e6,#fff3cc);padding:9px 11px;text-align:right;
+  font:700 10px/1 var(--cute);color:var(--text2);
+  text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:2px solid var(--border);
+}
+table.rt thead th:first-child{text-align:left;}
+table.rt td{padding:7px 11px;text-align:right;border-bottom:1px solid rgba(174,214,248,.4);font:12px/1 var(--mono);}
+table.rt td:first-child{text-align:left;font-family:var(--cute);font-size:12px;}
+table.rt tr:hover td{background:rgba(247,147,26,.06);}
+table.rt .rw td{color:var(--red);}
+
+/* Number pop animation */
+@keyframes countUp{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+.cv{animation:countUp .35s cubic-bezier(.34,1.56,.64,1);}
+
+/* ── Mario clouds decorative ── */
+body::before{
+  content:'☁️ ☁️  ☁️';
+  position:fixed;top:8px;right:80px;
+  font-size:18px;opacity:.25;pointer-events:none;z-index:0;
+  animation:cloudDrift 20s linear infinite;
+}
+@keyframes cloudDrift{0%{transform:translateX(0)}100%{transform:translateX(-40px)}}
+
+/* ── Mario Chart Intro Overlay — hidden ── */
+#mario-intro{ display:none; }
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .cards{grid-template-columns:1fr 1fr;}
+  .fgrid{grid-template-columns:1fr;}
+  .cv{font-size:16px;}
+  .cw{height:260px;}
+  .inp-2col{grid-template-columns:1fr!important;}
+  .chart-stats{display:none;}
+  .ce{min-width:54px;font-size:14px;padding:7px 8px;}
+  .field input{font-size:16px;padding:11px 12px;}
+  .btn{padding:9px 16px;font-size:13px;}
+  .tscroll{max-height:340px;}
+  #tip{min-width:180px;font-size:12px;padding:11px 13px;}
+  #tip::before{display:none;}
+}
+@media(max-width:480px){
+  .cards{grid-template-columns:1fr;}
+  .hdr-s{display:none;}
+  .wrap{padding:10px;}
+  .sec{padding:14px;}
+  .cw{height:220px;}
+  table.cagr{font-size:12px;}
+  .logo{width:32px;height:32px;font-size:16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">₿</div>
+  <div>
+    <div class="hdr-t">🍄 Bitcoin Portfolio</div>
+    <div class="hdr-s">🌟 วางแผนออมบิตคอยน์อย่างฉลาด</div>
+  </div>
+  <div class="live"><span class="dot"></span>🟢 LIVE</div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="gotoTab('input',this)">⚙️ กรอกข้อมูล</div>
+  <div class="tab" onclick="gotoTab('graph',this)">📈 กราฟ</div>
+  <div class="tab" onclick="gotoTab('table',this)">📋 ตารางผลลัพธ์</div>
+</div>
+
+<div class="wrap">
+
+  <div class="cards">
+    <div class="card">
+      <div class="cl">SAT สะสมสิ้นปีออม</div>
+      <div class="cv ac" id="cSat">—</div>
+      <div class="cs" id="cBtc">—</div>
+    </div>
+    <div class="card">
+      <div class="cl">มูลค่าพอร์ต ณ สิ้นปีออม</div>
+      <div class="cv gr" id="cPort">—</div>
+      <div class="cs" id="cPortY">—</div>
+    </div>
+    <div class="card">
+      <div class="cl">มูลค่าพอร์ต ปีสุดท้าย</div>
+      <div class="cv" id="cFinal">—</div>
+      <div class="cs" id="cFinalS">—</div>
+    </div>
+  </div>
+
+  <!-- INPUT (first tab) -->
+  <div class="panel on" id="panel-input">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" class="inp-2col">
+
+      <div class="sec">
+        <div class="sec-t">ข้อมูลการออม 🐣</div>
+        <div class="fgrid">
+          <div class="field"><label>💰 ราคา BTC ปัจจุบัน (฿)</label><input type="number" id="i-btc" oninput="run()"></div>
+          <div class="field"><label>🐷 ออมต่อเดือน (฿)</label><input type="number" id="i-mo" oninput="run()"></div>
+          <div class="field"><label>📅 ระยะเวลาออม (ปี)</label><input type="number" id="i-yrs" min="1" max="100" oninput="run()"></div>
+          <div class="field"><label>📈 เพิ่มเงินออมต่อปี (%)</label><input type="number" id="i-grow" oninput="run()"></div>
+          <div class="field"><label>🔸 SAT ที่มีอยู่แล้ว</label><input type="number" id="i-sat" oninput="run()"></div>
+          <div class="field"><label>🗓 เดือนเริ่มออม ปี 1 (1–12)</label><input type="number" id="i-sm" min="1" max="12" oninput="run()"></div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-r" onclick="resetAll()">🔄 รีเซ็ตทั้งหมด</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">CAGR & ถอนรายปี 🎯</div>
+        <div class="ctrls">
+          <button class="btn btn-g" onclick="resetCagr()">รีเซ็ต CAGR</button>
+          <button class="btn btn-g" onclick="resetWd()">รีเซ็ตถอน</button>
+          <button class="btn btn-p" id="fillBtn" onclick="toggleFill()">🖱 Fill Mode</button>
+        </div>
+        <div class="hint">
+          <b>📋 คัดลอก:</b> แตะค้าง (มือถือ) หรือดับเบิลคลิก (คอม) ที่ตัวเลข แล้วเลือก → คัดลอกได้ทุกอุปกรณ์<br>
+          <b>⬇️ Fill Mode:</b> กด Fill Mode แล้วแตะ/คลิกที่ตัวเลขใด → ค่านั้นจะถูก copy ลงทุกแถวถัดไปอัตโนมัติ
+        </div>
+        <div class="tscroll">
+          <table class="cagr">
+            <thead><tr>
+              <th>ปีที่</th>
+              <th style="text-align:right">CAGR %</th>
+              <th style="text-align:right">ถอน %</th>
+              <th>สถานะ</th>
+            </tr></thead>
+            <tbody id="cb"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- GRAPH (second tab) -->
+  <div class="panel" id="panel-graph">
+    <div class="sec">
+      <div class="chart-hdr">
+        <div class="sec-t" style="margin-bottom:0">กราฟมูลค่าพอร์ต 🚀</div>
+      </div>
+
+      <!-- Mini stats bar -->
+      <div class="chart-stats" id="chartStats">
+        <div class="cstat" id="cs1"><div class="cstat-l">ปีสูงสุด</div><div class="cstat-v" id="cs1v">—</div></div>
+        <div class="cstat" id="cs2"><div class="cstat-l">ราคา BTC สูงสุด</div><div class="cstat-v" id="cs2v">—</div></div>
+        <div class="cstat" id="cs3"><div class="cstat-l">SAT สูงสุด</div><div class="cstat-v" id="cs3v">—</div></div>
+        <div class="cstat" id="cs4"><div class="cstat-l">มูลค่าสูงสุด</div><div class="cstat-v" id="cs4v">—</div></div>
+      </div>
+
+      <!-- Chart area with fancy layers -->
+      <div class="chart-wrapper" style="background:linear-gradient(180deg,#e8f4ff 0%,#f5faff 100%);border:2px solid var(--border);border-radius:var(--r)">
+
+        <!-- 🍄 Mario Intro Overlay -->
+        <div id="mario-intro">
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-2"></div>
+          <div class="cloud cloud-3"></div>
+          <div class="bricks"></div>
+          <div class="ground"></div>
+          <!-- ? blocks -->
+          <div class="qblock" style="left:30%;bottom:52%">?</div>
+          <div class="qblock" style="left:50%;bottom:52%">?</div>
+          <div class="qblock" style="left:45%;bottom:52%">?</div>
+          <!-- Mario sprite -->
+          <div id="mario-sprite">
+            <svg width="40" height="48" viewBox="0 0 10 12" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <!-- Hat -->
+              <rect x="2" y="0" width="6" height="1" fill="#e74c3c"/>
+              <rect x="1" y="1" width="8" height="1" fill="#e74c3c"/>
+              <!-- Face -->
+              <rect x="2" y="2" width="5" height="1" fill="#f5cba7"/>
+              <rect x="1" y="3" width="7" height="2" fill="#f5cba7"/>
+              <!-- Eyes -->
+              <rect x="2" y="3" width="1" height="1" fill="#1a1a1a"/>
+              <rect x="5" y="3" width="1" height="1" fill="#1a1a1a"/>
+              <!-- Mustache -->
+              <rect x="2" y="4" width="5" height="1" fill="#7b3f00"/>
+              <!-- Body/overalls -->
+              <rect x="1" y="5" width="8" height="3" fill="#2980b9"/>
+              <rect x="0" y="6" width="10" height="1" fill="#2980b9"/>
+              <!-- Buttons -->
+              <rect x="3" y="6" width="1" height="1" fill="#f7c948"/>
+              <rect x="6" y="6" width="1" height="1" fill="#f7c948"/>
+              <!-- Shirt under arms -->
+              <rect x="0" y="5" width="1" height="2" fill="#e74c3c"/>
+              <rect x="9" y="5" width="1" height="2" fill="#e74c3c"/>
+              <!-- Legs (animated via class) -->
+              <rect class="leg-l" x="1" y="8" width="3" height="2" fill="#2980b9"/>
+              <rect class="leg-r" x="6" y="8" width="3" height="2" fill="#2980b9"/>
+              <!-- Shoes -->
+              <rect x="0" y="10" width="4" height="2" fill="#7b3f00"/>
+              <rect x="6" y="10" width="4" height="2" fill="#7b3f00"/>
+            </svg>
+          </div>
+          <div class="intro-progress">🌟 กำลังโหลดกราฟ... 🌟</div>
+        </div>
+        <canvas id="particles"></canvas>
+        <div class="chart-bg"></div>
+        <div class="chart-scanlines"></div>
+        <div class="chart-glow-bar"></div>
+        <div id="emptyState" class="chart-empty">
+          <div class="chart-empty-icon">₿</div>
+          <div>กรอกข้อมูลเพื่อดูกราฟ</div>
+        </div>
+        <div class="cw"><canvas id="cv"></canvas></div>
+        <canvas id="mario-runner-canvas"></canvas>
+      </div>
+
+      <div class="leg">
+        <div class="li li-pulse"><div class="ld" style="background:#f7931a"></div>มูลค่าพอร์ต (บาท)</div>
+        <div class="li"><div class="ld" style="background:#27ae60;border-style:dashed"></div>เงินต้นสะสม</div>
+        <div class="li"><div class="ld" style="background:#e74c3c"></div>ช่วงถอน</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE (third tab) -->
+  <div class="panel" id="panel-table">
+    <div class="sec">
+      <div class="sec-t">ตารางผลลัพธ์รายปี</div>
+      <div class="rtscroll">
+        <table class="rt">
+          <thead><tr>
+            <th>ปีที่</th>
+            <th>ออม/เดือน</th><th>CAGR</th><th>ราคา BTC</th>
+            <th>SAT ปีนี้</th><th>SAT สะสม</th>
+            <th>มูลค่าพอร์ต (฿)</th><th>สถานะ</th>
+            <th>%ถอน</th><th>SAT ถอน</th><th>มูลค่าถอน (฿)</th>
+          </tr></thead>
+          <tbody id="rb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tooltip -->
+<div id="tip">
+  <div id="tip-yr"></div>
+  <div class="tr"><span class="tl">มูลค่าพอร์ต</span><span class="tv ac" id="tv1">—</span></div>
+  <div class="tr"><span class="tl">เงินต้นสะสม</span><span class="tv bl" id="tv2">—</span></div>
+  <div class="tr"><span class="tl">ดอกเบี้ย/กำไร</span><span class="tv gr" id="tv3">—</span></div>
+  <div class="tr"><span class="tl">SAT สะสม</span><span class="tv pu" id="tv4">—</span></div>
+  <div class="tr"><span class="tl">ราคา BTC</span><span class="tv" style="color:#e67e22" id="tv5">—</span></div>
+</div>
+
+<script>
+const SAT=100000000, CY=2026, TOTAL_YEARS=100;
+let D=[], R=[], chart=null, mode='baht', fillOn=false;
+let particleAnim=null, particles=[];
+
+// ── Particles ──
+function initParticles(){
+  const canvas=document.getElementById('particles');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const parent=canvas.parentElement;
+
+  function resize(){
+    canvas.width=parent.offsetWidth;
+    canvas.height=parent.offsetHeight;
+  }
+  resize();
+  new ResizeObserver(resize).observe(parent);
+
+  // Create particles
+  particles=Array.from({length:28},()=>({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    vx:(Math.random()-.5)*.3,
+    vy:(Math.random()-.5)*.3,
+    r:Math.random()*2+.5,
+    alpha:Math.random()*.25+.06,
+    color:['#f7931a','#2980b9','#27ae60','#f1c40f','#e91e8c'][Math.floor(Math.random()*5)]
+  }));
+
+  function tick(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=canvas.width; if(p.x>canvas.width)p.x=0;
+      if(p.y<0)p.y=canvas.height; if(p.y>canvas.height)p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.color;
+      ctx.globalAlpha=p.alpha;
+      ctx.fill();
+      ctx.globalAlpha=1;
+    });
+    // Draw faint connecting lines between nearby particles
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x;
+        const dy=particles[i].y-particles[j].y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<80){
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.strokeStyle='rgba(247,147,26,'+(0.08*(1-dist/80))+')';
+          ctx.lineWidth=.5;
+          ctx.stroke();
+        }
+      }
+    }
+    particleAnim=requestAnimationFrame(tick);
+  }
+  if(particleAnim) cancelAnimationFrame(particleAnim);
+  tick();
+}
+
+// ── Tabs ──
+function gotoTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('panel-'+id).classList.add('on');
+  if(id==='graph'){
+    cancelMario();
+    setTimeout(()=>{
+      if(chart) chart.resize();
+      initParticles();
+      animateChartStats();
+      runMarioOnChart();
+    },120);
+  }
+}
+
+// ── Mario Intro ──
+function triggerMarioIntro(){
+  const intro=document.getElementById('mario-intro');
+  if(!intro) return;
+  // Reset
+  intro.classList.remove('active');
+  // Remove old coin/score/star pops
+  intro.querySelectorAll('.coin-pop,.score-pop,.star-burst').forEach(e=>e.remove());
+  // Reset mario sprite animation
+  const sprite=document.getElementById('mario-sprite');
+  if(sprite){
+    sprite.style.animation='none';
+    void sprite.offsetWidth;
+    sprite.style.animation='';
+  }
+  void intro.offsetWidth; // reflow
+  intro.classList.add('active');
+
+  // Spawn coins as Mario runs
+  const coinTimes=[400,700,1050,1400,1750];
+  const coinXs=[28,40,52,64,76];
+  coinTimes.forEach((t,i)=>{
+    setTimeout(()=>{
+      const coin=document.createElement('div');
+      coin.className='coin-pop';
+      coin.textContent='🪙';
+      coin.style.left=coinXs[i]+'%';
+      intro.appendChild(coin);
+      setTimeout(()=>coin.remove(),800);
+
+      const score=document.createElement('div');
+      score.className='score-pop';
+      score.textContent='+100';
+      score.style.left=(coinXs[i]+1)+'%';
+      intro.appendChild(score);
+      setTimeout(()=>score.remove(),1000);
+    },t);
+  });
+
+  // Star burst at start
+  [15,30,60,80].forEach((x,i)=>{
+    setTimeout(()=>{
+      const star=document.createElement('div');
+      star.className='star-burst';
+      star.textContent=['⭐','🌟','✨','💫'][i];
+      star.style.left=x+'%';
+      star.style.bottom='45%';
+      intro.appendChild(star);
+      setTimeout(()=>star.remove(),900);
+    },i*200);
+  });
+
+  // After 3.8s remove active so it doesn't block chart interaction
+  setTimeout(()=>intro.classList.remove('active'),3900);
+}
+
+// ── Chart mode (SAT only) ──
+function setMode(m){ mode='sat'; }
+
+// ── Inputs ──
+function gI(id){return parseFloat(document.getElementById(id).value)||0;}
+function getInp(){
+  return{
+    btc:gI('i-btc'), mo:gI('i-mo'),
+    yrs:Math.min(100,Math.max(1,gI('i-yrs')||1)),
+    grow:gI('i-grow'), sat:gI('i-sat'),
+    sm:Math.max(1,Math.min(12,gI('i-sm')||1)),
+    tot:TOTAL_YEARS
+  };
+}
+
+// ── Build CAGR table (fixed 100 rows) ──
+function buildTable(n){
+  while(D.length<n) D.push({cagr:0,wd:0});
+  D=D.slice(0,n);
+  const tbody=document.getElementById('cb');
+  tbody.innerHTML='';
+  for(let i=0;i<n;i++){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="yn">${i+1}</td>
+      <td style="text-align:right">
+        <span class="ce" id="cg${i}" contenteditable="true" inputmode="decimal" spellcheck="false"
+          onfocus="selAll(this)"
+          oninput="onCellInput(this,${i},'cagr')"
+          onblur="sanitize(this,${i},'cagr')"
+          onclick="onFillClick(this,${i},'cagr')"
+          ontouchend="onFillClick(this,${i},'cagr')"
+        >${D[i].cagr||''}</span>
+      </td>
+      <td style="text-align:right">
+        <span class="ce" id="wd${i}" contenteditable="true" inputmode="decimal" spellcheck="false"
+          onfocus="selAll(this)"
+          oninput="onCellInput(this,${i},'wd')"
+          onblur="sanitize(this,${i},'wd')"
+          onclick="onFillClick(this,${i},'wd')"
+          ontouchend="onFillClick(this,${i},'wd')"
+        >${D[i].wd||''}</span>
+      </td>
+      <td><span class="badge ${D[i].wd>0?'bw':'bs'}" id="st${i}">${D[i].wd>0?'ถอน':'ทบต้น'}</span></td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+function selAll(el){
+  setTimeout(()=>{
+    if(window.getSelection){
+      const s=window.getSelection();
+      const r=document.createRange();
+      r.selectNodeContents(el);
+      s.removeAllRanges();
+      s.addRange(r);
+    }
+  },15);
+}
+
+function onCellInput(el,i,col){
+  const raw=el.textContent.replace(/[^0-9.]/g,'');
+  D[i][col]=parseFloat(raw)||0;
+  updBadge(i);
+  run();
+}
+
+function sanitize(el,i,col){
+  const v=D[i][col];
+  el.textContent=v||'';
+}
+
+function updBadge(i){
+  const b=document.getElementById('st'+i);
+  if(!b)return;
+  b.className='badge '+(D[i].wd>0?'bw':'bs');
+  b.textContent=D[i].wd>0?'ถอน':'ทบต้น';
+}
+
+// ── Fill mode ──
+function toggleFill(){
+  fillOn=!fillOn;
+  const btn=document.getElementById('fillBtn');
+  btn.classList.toggle('on',fillOn);
+  btn.textContent=fillOn?'✅ Fill ON — แตะช่อง':'🖱 Fill Mode';
+}
+
+function onFillClick(el,i,col){
+  if(!fillOn)return;
+  const v=D[i][col];
+  for(let j=i;j<D.length;j++){
+    D[j][col]=v;
+    const cel=document.getElementById(col==='cagr'?`cg${j}`:`wd${j}`);
+    if(cel){
+      cel.textContent=v||'';
+      cel.classList.add('flash');
+      setTimeout(()=>cel.classList.remove('flash'),400);
+    }
+    updBadge(j);
+  }
+  run();
+}
+
+// ── Resets ──
+function resetCagr(){
+  D.forEach((d,i)=>{d.cagr=0;const el=document.getElementById('cg'+i);if(el)el.textContent='';});
+  run();
+}
+function resetWd(){
+  D.forEach((d,i)=>{d.wd=0;const el=document.getElementById('wd'+i);if(el)el.textContent='';updBadge(i);});
+  run();
+}
+function resetAll(){
+  ['i-btc','i-mo','i-yrs','i-grow','i-sat','i-sm'].forEach(id=>document.getElementById(id).value='');
+  D=[];
+  buildTable(TOTAL_YEARS);
+  R=[];
+  renderChart();
+  renderResultTable();
+  ['cSat','cBtc','cPort','cPortY','cFinal','cFinalS'].forEach(id=>document.getElementById(id).textContent='—');
+  updateChartStats();
+  showCagrWarn(false);
+}
+
+// ── Simulation ──
+function run(){
+  const inp=getInp();
+  const n=TOTAL_YEARS;
+  if(D.length!==n) buildTable(n);
+
+  // ต้องกรอกข้อมูลพื้นฐานก่อน
+  if(!inp.btc||!inp.mo||!inp.yrs){
+    R=[];renderChart();renderResultTable();updateChartStats();
+    ['cSat','cBtc','cPort','cPortY','cFinal','cFinalS'].forEach(id=>document.getElementById(id).textContent='—');
+    showCagrWarn(false);
+    return;
+  }
+
+  // เช็คว่ามี CAGR กรอกอย่างน้อย 1 ปีหรือยัง
+  const hasCagr=D.some(d=>d.cagr>0);
+  showCagrWarn(!hasCagr);
+  if(!hasCagr){
+    R=[];renderChart();renderResultTable();updateChartStats();
+    ['cSat','cBtc','cPort','cPortY','cFinal','cFinalS'].forEach(id=>document.getElementById(id).textContent='—');
+    return;
+  }
+
+  R=[];
+  let satAcc=inp.sat, btcP=inp.btc||1;
+  let princAcc=(inp.sat/SAT)*inp.btc;
+
+  for(let i=0;i<n;i++){
+    const d=D[i]||{cagr:0,wd:0};
+    const cagr=d.cagr/100, wdPct=d.wd/100;
+    const months=i===0?(13-inp.sm):12;
+    const mSave=i<inp.yrs?inp.mo*Math.pow(1+inp.grow/100,i):0;
+    const annSave=i<inp.yrs?mSave*months:0;
+
+    let satNew=0;
+    if(annSave>0&&btcP>0){satNew=Math.round((annSave/btcP)*SAT);princAcc+=annSave;}
+    satAcc+=satNew;
+
+    btcP=btcP*(1+cagr);
+    let portVal=(satAcc/SAT)*btcP;
+    let satWd=0,wdVal=0;
+    if(wdPct>0&&satAcc>0){
+      satWd=Math.round(satAcc*wdPct);
+      wdVal=(satWd/SAT)*btcP;
+      satAcc-=satWd;
+      portVal=(satAcc/SAT)*btcP;
+    }
+    R.push({yr:i+1,yr_ad:CY+i,mSave:i<inp.yrs?mSave:0,cagr:d.cagr,wdPct:d.wd,
+      btcP,satNew,satAcc,portVal,princAcc,satWd,wdVal,isW:wdPct>0,inSave:i<inp.yrs});
+  }
+
+  updCards(inp);
+  renderChart();
+  renderResultTable();
+  updateChartStats();
+}
+
+function showCagrWarn(show){
+  let w=document.getElementById('cagrWarn');
+  if(!w){
+    w=document.createElement('div');
+    w.id='cagrWarn';
+    w.style.cssText='display:none;background:rgba(247,147,26,.08);border:1px solid rgba(247,147,26,.4);border-radius:8px;padding:10px 14px;font-size:12px;color:#c0580a;margin-bottom:12px;';
+    w.innerHTML='⚠️ กรุณากรอก <b>CAGR %</b> อย่างน้อย 1 ปี ในตาราง CAGR & ถอนรายปี เพื่อให้ระบบคำนวณได้';
+    // Insert before cards
+    const cards=document.querySelector('.cards');
+    cards.parentNode.insertBefore(w,cards);
+  }
+  w.style.display=show?'block':'none';
+}
+
+function updCards(inp){
+  if(!R.length)return;
+  const se=R[Math.min(inp.yrs,R.length)-1];
+  const la=R[R.length-1];
+  document.getElementById('cSat').textContent=fS(se.satAcc)+' SAT';
+  document.getElementById('cBtc').textContent=(se.satAcc/SAT).toFixed(6)+' BTC';
+  document.getElementById('cPort').textContent=fB(se.portVal);
+  document.getElementById('cPortY').textContent=`ปีที่ ${se.yr}`;
+  document.getElementById('cFinal').textContent=fB(la.portVal);
+  document.getElementById('cFinalS').textContent=fS(la.satAcc)+' SAT';
+}
+
+// ── Chart Stats bar ──
+function updateChartStats(){
+  if(!R.length){
+    ['cs1v','cs2v','cs3v','cs4v'].forEach(id=>document.getElementById(id).textContent='—');
+    ['cs1','cs2','cs3','cs4'].forEach(id=>document.getElementById(id).classList.remove('animate'));
+    return;
+  }
+  const maxPort=Math.max(...R.map(r=>r.portVal));
+  const maxBtc=Math.max(...R.map(r=>r.btcP));
+  const maxSat=Math.max(...R.map(r=>r.satAcc));
+  const lastYr=R[R.length-1].yr_ad;
+  document.getElementById('cs1v').textContent=lastYr;
+  document.getElementById('cs2v').textContent=fBs(maxBtc);
+  document.getElementById('cs3v').textContent=fSs(maxSat);
+  document.getElementById('cs4v').textContent=fB(maxPort);
+}
+
+function animateChartStats(){
+  ['cs1','cs2','cs3','cs4'].forEach((id,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById(id);
+      el.classList.remove('animate');
+      void el.offsetWidth;
+      el.classList.add('animate');
+    },i*100);
+  });
+}
+
+// ── Chart ──
+function renderChart(){
+  // Cancel Mario on re-render
+  if(typeof cancelMario==='function') cancelMario();
+
+  const ctx=document.getElementById('cv').getContext('2d');
+  if(chart){chart.destroy();chart=null;}
+
+  const empty=document.getElementById('emptyState');
+
+  if(!R.length){
+    if(empty) empty.style.display='flex';
+    chart=new Chart(ctx,{type:'line',data:{labels:[],datasets:[]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{enabled:false}},
+        scales:{x:{display:false},y:{display:false}}}});
+    return;
+  }
+  if(empty) empty.style.display='none';
+
+  const labels=R.map(r=>`ปี ${r.yr}`);
+  const portD=R.map(r=>r.portVal);
+  const princD=R.map(r=>r.princAcc);
+  const satD=R.map(r=>r.satAcc);
+  const btcPD=R.map(r=>r.btcP);
+
+  // Point colors based on withdrawal
+  const ptPortC=R.map(r=>r.isW?'#e74c3c':'#f7931a');
+  const ptSatC=R.map(r=>r.isW?'#e74c3c':'#8e44ad');
+  const ptR=R.map(r=>r.isW?5:2.5);
+
+  let datasets=[];
+  // Custom x-axis tick labels: 1,5,10,15,20,25,30 then 40,50,...100
+  const TICK_YRS=new Set([1,5,10,15,20,25,30,40,50,60,70,80,90,100]);
+  const scales={
+    x:{
+      grid:{color:'rgba(0,80,160,.05)'},
+      ticks:{
+        color:'#7aadcc',font:{size:10},
+        maxTicksLimit:200,
+        autoSkip:false,
+        callback:function(val,idx){
+          const yr=R[idx]?.yr;
+          return TICK_YRS.has(yr)?`ปี ${yr}`:'';
+        }
+      },
+      border:{color:'transparent'}
+    }
+  };
+
+  if(mode==='sat'){
+    datasets=[{
+      label:'SAT สะสม',data:satD,
+      borderColor:'#8e44ad',borderWidth:2.5,
+      backgroundColor:(ctx2)=>{
+        const g=ctx2.chart.ctx.createLinearGradient(0,0,0,ctx2.chart.height);
+        g.addColorStop(0,'rgba(142,68,173,.25)');
+        g.addColorStop(.6,'rgba(142,68,173,.06)');
+        g.addColorStop(1,'rgba(142,68,173,0)');
+        return g;
+      },
+      fill:true,pointRadius:ptR,
+      pointBackgroundColor:ptSatC,
+      pointBorderColor:ptSatC,
+      pointHoverRadius:7,
+      pointHoverBorderWidth:2,
+      pointHoverBorderColor:'#fff',
+      tension:.4,yAxisID:'y',
+    }];
+    scales.y={
+      position:'left',
+      grid:{color:'rgba(0,80,160,.04)'},
+      ticks:{color:'#8e44ad',font:{size:10},callback:v=>fSs(v)},
+      border:{color:'transparent'}
+    };
+  } else if(mode==='baht'){
+    datasets=[{
+      label:'มูลค่าพอร์ต',data:portD,
+      borderColor:'#f7931a',borderWidth:2.5,
+      backgroundColor:(ctx2)=>{
+        const g=ctx2.chart.ctx.createLinearGradient(0,0,0,ctx2.chart.height);
+        g.addColorStop(0,'rgba(247,147,26,.28)');
+        g.addColorStop(.5,'rgba(247,147,26,.06)');
+        g.addColorStop(1,'rgba(247,147,26,0)');
+        return g;
+      },
+      fill:true,pointRadius:ptR,
+      pointBackgroundColor:ptPortC,
+      pointBorderColor:ptPortC,
+      pointHoverRadius:7,
+      pointHoverBorderWidth:2,
+      pointHoverBorderColor:'#fff',
+      tension:.4,yAxisID:'y'
+    },{
+      label:'เงินต้นสะสม',data:princD,
+      borderColor:'#27ae60',borderWidth:1.5,borderDash:[5,4],
+      backgroundColor:'transparent',
+      fill:false,pointRadius:0,pointHoverRadius:5,
+      tension:.4,yAxisID:'y'
+    }];
+    scales.y={
+      position:'left',
+      grid:{color:'rgba(0,80,160,.04)'},
+      ticks:{color:'#e67e22',font:{size:10},callback:v=>fBs(v)},
+      border:{color:'transparent'}
+    };
+  } else { // cmp
+    datasets=[{
+      label:'SAT สะสม',data:satD,
+      borderColor:'#8e44ad',borderWidth:2,
+      backgroundColor:'rgba(142,68,173,.08)',
+      fill:true,pointRadius:ptR.map(v=>v*.7),
+      pointBackgroundColor:ptSatC,
+      pointHoverRadius:6,tension:.4,yAxisID:'y'
+    },{
+      label:'มูลค่าพอร์ต (฿)',data:portD,
+      borderColor:'#f7931a',borderWidth:2,
+      backgroundColor:'rgba(247,147,26,.07)',
+      fill:false,pointRadius:ptR.map(v=>v*.7),
+      pointBackgroundColor:ptPortC,
+      pointHoverRadius:6,tension:.4,yAxisID:'y2'
+    },{
+      label:'ราคา BTC',data:btcPD,
+      borderColor:'#2980b9',borderWidth:1.5,borderDash:[4,3],
+      backgroundColor:'transparent',
+      fill:false,pointRadius:0,pointHoverRadius:4,
+      tension:.4,yAxisID:'y2'
+    }];
+    scales.y={
+      position:'left',
+      grid:{color:'rgba(0,80,160,.04)'},
+      ticks:{color:'#8e44ad',font:{size:9},callback:v=>fSs(v)},
+      border:{color:'transparent'}
+    };
+    scales.y2={
+      position:'right',
+      grid:{display:false},
+      ticks:{color:'#e67e22',font:{size:9},callback:v=>fBs(v)},
+      border:{color:'transparent'}
+    };
+  }
+
+  chart=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets},
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      animation:{duration:0},
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{enabled:false,external:extTip}
+      },
+      scales
+    }
+  });
+
+  // Touch
+  const canvas=document.getElementById('cv');
+  canvas.removeEventListener('touchmove',onTouch);
+  canvas.removeEventListener('touchstart',onTouch);
+  canvas.removeEventListener('touchend',hideTip);
+  canvas.addEventListener('touchmove',onTouch,{passive:true});
+  canvas.addEventListener('touchstart',onTouch,{passive:true});
+  canvas.addEventListener('touchend',()=>setTimeout(hideTip,800),{passive:true});
+}
+
+function onTouch(e){
+  if(!chart||!e.touches[0])return;
+  const t=e.touches[0];
+  const rect=chart.canvas.getBoundingClientRect();
+  const x=t.clientX-rect.left;
+  const fake={offsetX:x,offsetY:50,native:e};
+  const pts=chart.getElementsAtEventForMode(fake,'index',{intersect:false},false);
+  if(!pts.length) return;
+  showTip(R[pts[0].index],t.clientX,t.clientY);
+}
+
+function extTip(ctx){
+  const {tooltip,chart:ch}=ctx;
+  // Don't hide on opacity=0 — that fires between data points and causes flicker
+  // Only update when we have actual data points hovered
+  if(!tooltip.dataPoints||tooltip.dataPoints.length===0) return;
+  const i=tooltip.dataPoints[0]?.dataIndex;
+  if(i===undefined||!R[i]) return;
+  const rect=ch.canvas.getBoundingClientRect();
+  showTip(R[i], rect.left+tooltip.caretX, rect.top+tooltip.caretY);
+}
+
+function showTip(r,mx,my){
+  if(!r)return;
+  document.getElementById('tip-yr').textContent=`🌟 ปีที่ ${r.yr}`;
+  document.getElementById('tv1').textContent=fB(r.portVal);
+  document.getElementById('tv2').textContent=fB(r.princAcc);
+  document.getElementById('tv3').textContent=fB(Math.max(0,r.portVal-r.princAcc));
+  document.getElementById('tv4').textContent=fS(r.satAcc)+' SAT';
+  document.getElementById('tv5').textContent=fB(r.btcP);
+  const tip=document.getElementById('tip');
+  tip.classList.add('show');
+  // Use viewport-fixed coords (mx,my are already client coords)
+  const tw=240, th=185;
+  const vw=window.innerWidth, vh=window.innerHeight;
+  let lx=mx+16, ty=my-20;
+  // flip left if overflow right
+  if(lx+tw>vw-8) lx=mx-tw-16;
+  // clamp left edge
+  if(lx<8) lx=8;
+  // flip up if overflow bottom
+  if(ty+th>vh-8) ty=my-th-16;
+  // clamp top edge
+  if(ty<8) ty=8;
+  tip.style.left=lx+'px';
+  tip.style.top=ty+'px';
+}
+function hideTip(){document.getElementById('tip').classList.remove('show');}
+// Only hide when mouse leaves the entire chart area (not just between points)
+document.getElementById('cv').addEventListener('mouseleave',hideTip);
+
+// ── Result table ──
+function renderResultTable(){
+  const tbody=document.getElementById('rb');
+  tbody.innerHTML='';
+  R.forEach(r=>{
+    const tr=document.createElement('tr');
+    if(r.isW) tr.className='rw';
+    tr.innerHTML=`<td>ปีที่ ${r.yr}</td>
+      <td>${r.inSave?fB(r.mSave):'—'}</td><td>${r.cagr}%</td>
+      <td>${fBs(r.btcP)}</td><td>${fS(r.satNew)}</td><td>${fS(r.satAcc)}</td>
+      <td>${fB(r.portVal)}</td>
+      <td><span class="badge ${r.isW?'bw':'bs'}">${r.isW?'ถอน':'ทบต้น'}</span></td>
+      <td>${r.wdPct?r.wdPct+'%':'—'}</td>
+      <td>${r.satWd?fS(r.satWd):'—'}</td>
+      <td>${r.wdVal?fB(r.wdVal):'—'}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── Formatters ──
+function fB(v){
+  if(v===undefined||v===null)return'—';
+  if(Math.abs(v)>=1e12)return(v/1e12).toFixed(2)+' ล้านล้านบาท';
+  if(Math.abs(v)>=1e9)return(v/1e9).toFixed(2)+' พันล้านบาท';
+  if(Math.abs(v)>=1e6)return(v/1e6).toFixed(2)+' ล้านบาท';
+  if(Math.abs(v)>=1e3)return Math.round(v).toLocaleString('th-TH')+' บาท';
+  return v.toFixed(0)+' บาท';
+}
+function fBs(v){
+  if(!v&&v!==0)return'0';
+  if(Math.abs(v)>=1e12)return(v/1e12).toFixed(1)+'ล้านล้าน';
+  if(Math.abs(v)>=1e9)return(v/1e9).toFixed(1)+'พันล้าน';
+  if(Math.abs(v)>=1e6)return(v/1e6).toFixed(1)+'ล้าน';
+  if(Math.abs(v)>=1e3)return(v/1e3).toFixed(0)+'K';
+  return v.toFixed(0);
+}
+function fS(v){if(!v&&v!==0)return'0';return Math.round(v).toLocaleString('th-TH');}
+function fSs(v){
+  if(Math.abs(v)>=1e9)return(v/1e9).toFixed(1)+'พันล้าน';
+  if(Math.abs(v)>=1e6)return(v/1e6).toFixed(1)+'ล้าน';
+  if(Math.abs(v)>=1e3)return(v/1e3).toFixed(0)+'K';
+  return v.toFixed(0);
+}
+
+// ── Responsive input grid ──
+function adjGrid(){
+  const g=document.querySelector('.inp-2col');
+  if(g)g.style.gridTemplateColumns=window.innerWidth<768?'1fr':'1fr 1fr';
+}
+window.addEventListener('resize',adjGrid);adjGrid();
+
+// ══════════════════════════════════════════════
+// 🎹 INPUT UX: Enter/Arrow navigation + sounds
+// ══════════════════════════════════════════════
+const INPUT_IDS=['i-btc','i-mo','i-yrs','i-grow','i-sat','i-sm'];
+let _sfxCtx=null;
+function getSfxCtx(){if(!_sfxCtx)_sfxCtx=new(window.AudioContext||window.webkitAudioContext)();return _sfxCtx;}
+
+// Coin deposit sound (ding!)
+function playCoin(){
+  try{
+    const ac=getSfxCtx();
+    [[1318,.0,.06],[1568,.07,.07],[2093,.15,.12]].forEach(([f,s,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,ac.currentTime+s);
+      g.gain.linearRampToValueAtTime(.09,ac.currentTime+s+.01);
+      g.gain.linearRampToValueAtTime(0,ac.currentTime+s+d);
+      o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d+.02);
+    });
+  }catch(e){}
+}
+
+// อแดๆ delete sound
+function playDelete(){
+  try{
+    const ac=getSfxCtx();
+    // Descending "adae" squawk
+    [[400,.0,.04],[320,.04,.04],[260,.08,.05],[200,.13,.07]].forEach(([f,s,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='sawtooth';o.frequency.value=f;
+      g.gain.setValueAtTime(0,ac.currentTime+s);
+      g.gain.linearRampToValueAtTime(.06,ac.currentTime+s+.005);
+      g.gain.linearRampToValueAtTime(0,ac.currentTime+s+d);
+      o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d+.02);
+    });
+  }catch(e){}
+}
+
+// Track previous values for sound triggers
+const _prevVals={};
+function setupInputUX(){
+  INPUT_IDS.forEach((id,idx)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+
+    // Select-all on click/focus
+    el.addEventListener('focus',()=>{
+      setTimeout(()=>el.select(),0);
+    });
+    el.addEventListener('click',()=>{
+      setTimeout(()=>el.select(),0);
+    });
+
+    // Sounds on input
+    el.addEventListener('input',()=>{
+      const cur=el.value;
+      const prev=_prevVals[id]||'';
+      if(cur.length<prev.length){
+        playDelete();
+      } else if(cur.length>prev.length){
+        playCoin();
+      }
+      _prevVals[id]=cur;
+    });
+
+    // Enter → jump to next unfilled or next field
+    el.addEventListener('keydown',(e)=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        // Find next unfilled
+        let next=null;
+        for(let j=idx+1;j<INPUT_IDS.length;j++){
+          const nx=document.getElementById(INPUT_IDS[j]);
+          if(nx&&!nx.value){next=nx;break;}
+        }
+        if(!next){
+          // wrap to first unfilled
+          for(let j=0;j<INPUT_IDS.length;j++){
+            const nx=document.getElementById(INPUT_IDS[j]);
+            if(nx&&!nx.value&&j!==idx){next=nx;break;}
+          }
+        }
+        if(!next&&idx+1<INPUT_IDS.length){
+          next=document.getElementById(INPUT_IDS[idx+1]);
+        }
+        if(next)next.focus();
+      }
+      // Arrow keys navigation (up/down = prev/next in list, left/right also)
+      if(e.key==='ArrowDown'||e.key==='ArrowRight'){
+        e.preventDefault();
+        const nx=document.getElementById(INPUT_IDS[idx+1]);
+        if(nx)nx.focus();
+      }
+      if(e.key==='ArrowUp'||e.key==='ArrowLeft'){
+        e.preventDefault();
+        const nx=document.getElementById(INPUT_IDS[idx-1]);
+        if(nx)nx.focus();
+      }
+    });
+  });
+
+  // Also handle CAGR table cells: keyboard nav + sounds
+  document.getElementById('cb').addEventListener('keydown',(e)=>{
+    const el=e.target;
+    if(!el.classList.contains('ce'))return;
+    const idStr=el.id; // "cg0" or "wd0"
+    const col=idStr.startsWith('cg')?'cagr':'wd';
+    const row=parseInt(idStr.replace(/\D/g,''));
+    const n=TOTAL_YEARS;
+
+    if(e.key==='Enter'||e.key==='ArrowDown'){
+      e.preventDefault();
+      const nextRow=row+1;if(nextRow<n){
+        const nid=col==='cagr'?`cg${nextRow}`:`wd${nextRow}`;
+        const nx=document.getElementById(nid);if(nx){nx.focus();selAll(nx);}
+      }
+    }
+    if(e.key==='ArrowUp'){
+      e.preventDefault();
+      const pr=row-1;if(pr>=0){
+        const pid=col==='cagr'?`cg${pr}`:`wd${pr}`;
+        const px=document.getElementById(pid);if(px){px.focus();selAll(px);}
+      }
+    }
+    if(e.key==='ArrowRight'&&col==='cagr'){
+      e.preventDefault();
+      const wx=document.getElementById(`wd${row}`);if(wx){wx.focus();selAll(wx);}
+    }
+    if(e.key==='ArrowLeft'&&col==='wd'){
+      e.preventDefault();
+      const cx=document.getElementById(`cg${row}`);if(cx){cx.focus();selAll(cx);}
+    }
+  });
+
+  // Sounds for CAGR cells
+  document.getElementById('cb').addEventListener('input',(e)=>{
+    const el=e.target;
+    if(!el.classList.contains('ce'))return;
+    const cur=el.textContent;
+    const prev=_prevVals[el.id]||'';
+    if(cur.length<prev.length) playDelete();
+    else if(cur.length>prev.length) playCoin();
+    _prevVals[el.id]=cur;
+  });
+}
+setupInputUX();
+
+// ══════════════════════════════════════════════
+// 🍄 MARIO RUNNER — follows chart curve
+// ══════════════════════════════════════════════
+const MARIO_STOPS=new Set([1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100]);
+let mRAF=null, mAC=null;
+
+function getMarioAC(){if(!mAC)mAC=new(window.AudioContext||window.webkitAudioContext)();return mAC;}
+
+function playMarioTheme(){
+  try{
+    const ac=getMarioAC();
+    // SMB Overworld opening bars
+    const m=[
+      [659.25,0,.10],[659.25,.15,.10],[659.25,.30,.10],
+      [523.25,.42,.10],[659.25,.52,.15],
+      [783.99,.72,.30],[0,.72,.10],[392.00,.82,.30],
+      [523.25,1.22,.18],[392.00,1.45,.18],[329.63,1.65,.18],
+      [440.00,1.88,.15],[493.88,2.05,.15],[466.16,2.22,.12],
+      [440.00,2.37,.15],[392.00,2.55,.13],[659.25,2.72,.13],
+      [783.99,2.88,.13],[880.00,3.03,.20]
+    ];
+    m.forEach(([f,s,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='square';o.frequency.value=f;
+      g.gain.setValueAtTime(0,ac.currentTime+s);
+      g.gain.linearRampToValueAtTime(.07,ac.currentTime+s+.012);
+      g.gain.setValueAtTime(.06,ac.currentTime+s+d*.75);
+      g.gain.linearRampToValueAtTime(0,ac.currentTime+s+d);
+      o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d+.03);
+    });
+  }catch(e){}
+}
+
+function playHit(){
+  try{
+    const ac=getMarioAC();
+    [[523,.00,.04],[659,.05,.05],[784,.11,.06],[1047,.18,.13]].forEach(([f,s,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='square';
+      o.frequency.setValueAtTime(f,ac.currentTime+s);
+      o.frequency.linearRampToValueAtTime(f*1.6,ac.currentTime+s+d);
+      g.gain.setValueAtTime(0,ac.currentTime+s);
+      g.gain.linearRampToValueAtTime(.09,ac.currentTime+s+.006);
+      g.gain.linearRampToValueAtTime(0,ac.currentTime+s+d);
+      o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d+.03);
+    });
+  }catch(e){}
+}
+
+// Draw pixel Mario
+function drawPixelMario(ctx,cx,cy,scale,jumping,frame){
+  const s=scale;
+  ctx.save();ctx.translate(cx,cy);
+  // Hat
+  ctx.fillStyle='#e74c3c';
+  ctx.fillRect(-5*s,-12*s,10*s,2*s);
+  ctx.fillRect(-6*s,-10*s,12*s,2*s);
+  // Face
+  ctx.fillStyle='#f5cba7';
+  ctx.fillRect(-5*s,-8*s,10*s,6*s);
+  // Eyes
+  ctx.fillStyle='#222';
+  ctx.fillRect(-3*s,-7*s,2*s,2*s);
+  ctx.fillRect(1*s,-7*s,2*s,2*s);
+  // Mustache
+  ctx.fillStyle='#7b3f00';
+  ctx.fillRect(-4*s,-4*s,8*s,2*s);
+  // Body
+  ctx.fillStyle='#2980b9';
+  ctx.fillRect(-5*s,-2*s,10*s,5*s);
+  // Arms
+  ctx.fillStyle='#e74c3c';
+  ctx.fillRect(-7*s,-1*s,2*s,3*s);
+  ctx.fillRect(5*s,-1*s,2*s,3*s);
+  // Legs
+  ctx.fillStyle='#2980b9';
+  if(jumping){
+    ctx.fillRect(-5*s,3*s,4*s,3*s);
+    ctx.fillRect(1*s,3*s,4*s,3*s);
+  } else {
+    const f=Math.floor(frame/6)%2;
+    ctx.fillRect(-5*s,3*s,4*s,3*s+(f?2*s:0));
+    ctx.fillRect(1*s,3*s,4*s,3*s+(f?0:2*s));
+  }
+  // Shoes
+  ctx.fillStyle='#7b3f00';
+  if(jumping){
+    ctx.fillRect(-6*s,6*s,5*s,2*s);
+    ctx.fillRect(1*s,6*s,5*s,2*s);
+  } else {
+    const f=Math.floor(frame/6)%2;
+    ctx.fillRect(-6*s,6*s+(f?2*s:0),5*s,2*s);
+    ctx.fillRect(1*s,6*s+(f?0:2*s),5*s,2*s);
+  }
+  ctx.restore();
+}
+
+// (mushroom and hit stars removed — using clean jump only)
+
+// ── Thai TTS — ResponsiveVoice male natural voice ──
+let _ttsAudio=null;
+
+function speakThai(text, rate=1.0, onEnd=null){
+  // Try ResponsiveVoice first (natural male Thai)
+  try{
+    if(typeof responsiveVoice!=='undefined' && responsiveVoice.voiceSupport()){
+      responsiveVoice.cancel();
+      responsiveVoice.speak(text,'Thai Male',{
+        rate: rate,
+        pitch: 1.0,
+        volume: 1.0,
+        onend: onEnd||undefined
+      });
+      return;
+    }
+  }catch(e){}
+  // Fallback: Google Translate TTS (neutral)
+  try{
+    if(_ttsAudio){_ttsAudio.pause();_ttsAudio=null;}
+    const url='https://translate.google.com/translate_tts?ie=UTF-8&tl=th&client=tw-ob&q='+encodeURIComponent(text);
+    const audio=new Audio(url);
+    _ttsAudio=audio;
+    audio.playbackRate=rate;
+    audio.onended=()=>{_ttsAudio=null;if(onEnd)onEnd();};
+    audio.onerror=()=>{_ttsAudio=null;speakWebSpeechMale(text,rate,onEnd);};
+    audio.play().catch(()=>speakWebSpeechMale(text,rate,onEnd));
+  }catch(e){speakWebSpeechMale(text,rate,onEnd);}
+}
+
+function speakWebSpeechMale(text,rate=1.0,onEnd=null){
+  try{
+    const synth=window.speechSynthesis;
+    synth.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='th-TH'; u.rate=rate; u.pitch=0.7; // lower pitch = more male
+    const voices=synth.getVoices();
+    // prefer male or non-siri Thai voice
+    const v=voices.find(v=>v.lang==='th-TH'&&/male/i.test(v.name))
+      ||voices.find(v=>v.lang==='th-TH'&&!/siri/i.test(v.name))
+      ||voices.find(v=>v.lang==='th-TH')||null;
+    if(v) u.voice=v;
+    if(onEnd) u.onend=onEnd;
+    synth.speak(u);
+  }catch(e){if(onEnd)setTimeout(onEnd,2000);}
+}
+
+// Convert year number to Thai word
+function yearToThai(yr){
+  const w=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า','สิบ',
+    'สิบเอ็ด','สิบสอง','สิบสาม','สิบสี่','สิบห้า','สิบหก','สิบเจ็ด','สิบแปด','สิบเก้า','ยี่สิบ',
+    'ยี่สิบเอ็ด','ยี่สิบสอง','ยี่สิบสาม','ยี่สิบสี่','ยี่สิบห้า','ยี่สิบหก','ยี่สิบเจ็ด','ยี่สิบแปด','ยี่สิบเก้า','สามสิบ',
+    'สามสิบเอ็ด','สามสิบสอง','สามสิบสาม','สามสิบสี่','สามสิบห้า','สามสิบหก','สามสิบเจ็ด','สามสิบแปด','สามสิบเก้า','สี่สิบ',
+    'สี่สิบเอ็ด','สี่สิบสอง','สี่สิบสาม','สี่สิบสี่','สี่สิบห้า','สี่สิบหก','สี่สิบเจ็ด','สี่สิบแปด','สี่สิบเก้า','ห้าสิบ',
+    'ห้าสิบเอ็ด','ห้าสิบสอง','ห้าสิบสาม','ห้าสิบสี่','ห้าสิบห้า','ห้าสิบหก','ห้าสิบเจ็ด','ห้าสิบแปด','ห้าสิบเก้า','หกสิบ',
+    'หกสิบเอ็ด','หกสิบสอง','หกสิบสาม','หกสิบสี่','หกสิบห้า','หกสิบหก','หกสิบเจ็ด','หกสิบแปด','หกสิบเก้า','เจ็ดสิบ',
+    'เจ็ดสิบเอ็ด','เจ็ดสิบสอง','เจ็ดสิบสาม','เจ็ดสิบสี่','เจ็ดสิบห้า','เจ็ดสิบหก','เจ็ดสิบเจ็ด','เจ็ดสิบแปด','เจ็ดสิบเก้า','แปดสิบ',
+    'แปดสิบเอ็ด','แปดสิบสอง','แปดสิบสาม','แปดสิบสี่','แปดสิบห้า','แปดสิบหก','แปดสิบเจ็ด','แปดสิบแปด','แปดสิบเก้า','เก้าสิบ',
+    'เก้าสิบเอ็ด','เก้าสิบสอง','เก้าสิบสาม','เก้าสิบสี่','เก้าสิบห้า','เก้าสิบหก','เก้าสิบเจ็ด','เก้าสิบแปด','เก้าสิบเก้า','หนึ่งร้อย'];
+  return w[yr]||String(yr);
+}
+
+// Full Thai number reader for values under 1,000,000
+function fullThaiNumber(v){
+  // round to nearest baht
+  v=Math.round(v);
+  if(v===0) return 'ศูนย์';
+  const ones=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+  // สิบเอ็ด special case
+  function twoDigits(n){
+    if(n===0) return '';
+    if(n<10) return ones[n];
+    const t=Math.floor(n/10), u=n%10;
+    let r='';
+    if(t===1) r='สิบ';
+    else if(t===2) r='ยี่สิบ';
+    else r=ones[t]+'สิบ';
+    if(u===1&&t>0) r+='เอ็ด';
+    else if(u>0) r+=ones[u];
+    return r;
+  }
+  let result='';
+  const แสน=Math.floor(v/100000); v%=100000;
+  const หมื่น=Math.floor(v/10000);  v%=10000;
+  const พัน=Math.floor(v/1000);    v%=1000;
+  const ร้อย=Math.floor(v/100);    v%=100;
+  const สิบหน่วย=v;
+  if(แสน>0) result+=ones[แสน]+'แสน';
+  if(หมื่น>0) result+=ones[หมื่น]+'หมื่น';
+  if(พัน>0) result+=ones[พัน]+'พัน';
+  if(ร้อย>0) result+=ones[ร้อย]+'ร้อย';
+  if(สิบหน่วย>0) result+=twoDigits(สิบหน่วย);
+  return result;
+}
+
+// valueToThai: full read under 1M, short "จุด" for 1M+
+function valueToThai(v){
+  if(!v||v<=0) return 'ศูนย์บาท';
+  if(v>=1e12){
+    return leadingTwoWithDot(v/1e12)+'ล้านล้านบาท';
+  }
+  if(v>=1e9){
+    return leadingTwoWithDot(v/1e9)+'พันล้านบาท';
+  }
+  if(v>=1e6){
+    return leadingTwoWithDot(v/1e6)+'ล้านบาท';
+  }
+  // Under 1,000,000 — read fully
+  return fullThaiNumber(v)+'บาท';
+}
+
+// Returns Thai reading of a number like 3.5 → "สามจุดห้า", 12 → "สิบสอง"
+function leadingTwoWithDot(n){
+  const ones=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+  const tens=['','สิบ','ยี่สิบ','สามสิบ','สี่สิบ','ห้าสิบ','หกสิบ','เจ็ดสิบ','แปดสิบ','เก้าสิบ'];
+  const intPart=Math.floor(n);
+  // get first decimal digit
+  const decDigit=Math.floor((n*10)%10);
+  let result='';
+  if(intPart>=100){
+    // e.g. 125 → just say "หนึ่งร้อยยี่สิบห้า" but we cap at 2 sig digits so "หนึ่งร้อยยี่สิบ"
+    const h=Math.floor(intPart/100);
+    const t=Math.floor((intPart%100)/10);
+    result=ones[h]+'ร้อย'+(t>0?tens[t]:'');
+  } else if(intPart>=10){
+    const t=Math.floor(intPart/10);
+    const u=intPart%10;
+    result=tens[t]+(u>0?ones[u]:'');
+  } else {
+    result=ones[intPart]||String(intPart);
+  }
+  // Add จุด + decimal only if integer part is small (≤ 99) and decimal is nonzero
+  if(decDigit>0 && intPart<100){
+    result+='จุด'+ones[decDigit];
+  }
+  return result;
+}
+
+function buildSpeechText(yr,portVal){
+  const yrThai=yearToThai(yr);
+  const valThai=valueToThai(portVal);
+  return `ปีที่${yrThai}... พอร์ต${valThai}`;
+}
+
+function cancelMario(){
+  if(mRAF){cancelAnimationFrame(mRAF);mRAF=null;}
+  try{if(typeof responsiveVoice!=='undefined') responsiveVoice.cancel();}catch(e){}
+  try{if(_ttsAudio){_ttsAudio.pause();_ttsAudio=null;}}catch(e){}
+  try{window.speechSynthesis.cancel();}catch(e){}
+  document.querySelectorAll('.mario-val-pop').forEach(e=>e.remove());
+  const mc=document.getElementById('mario-runner-canvas');
+  if(mc){const c=mc.getContext('2d');c.clearRect(0,0,mc.width,mc.height);}
+}
+
+function runMarioOnChart(){
+  cancelMario();
+  if(!R.length||!chart||!chart.scales) return;
+
+  const mc=document.getElementById('mario-runner-canvas');
+  if(!mc) return;
+  const wrapper=mc.parentElement;
+  mc.width=wrapper.offsetWidth;
+  mc.height=wrapper.offsetHeight;
+  const ctx=mc.getContext('2d');
+
+  const xS=chart.scales.x;
+  const yS=chart.scales.y;
+  if(!xS||!yS) return;
+
+  const ds0=chart.data.datasets[0].data;
+
+  // Only these years get a jump+speech stop
+  const NAMED_STOPS=new Set([1,5,10,15,20,25,30]);
+  // After yr 30: still jump every 5 yrs but no speech (fast)
+  const FAST_STOPS=new Set([35,40,45,50,55,60,65,70,75,80,85,90,95,100]);
+
+  const pts=R.map((r,i)=>{
+    const px=xS.getPixelForValue(i);
+    const val=ds0[i];
+    const py=yS.getPixelForValue(val);
+    const isNamed=NAMED_STOPS.has(r.yr);
+    const isFast=FAST_STOPS.has(r.yr);
+    return{yr:r.yr,x:px,y:py,portVal:r.portVal,isNamed,isFast,isStop:isNamed||isFast};
+  }).filter(p=>isFinite(p.x)&&isFinite(p.y));
+
+  if(!pts.length) return;
+
+  const SCALE=1.4;
+  const MARIO_H=14*SCALE;
+
+  let pidx=0;
+  let mx=pts[0].x, my=pts[0].y-MARIO_H;
+  let frame=0, fTimer=0;
+  let phase='run';   // 'run'|'arc'|'wait_speech'|'done'
+  let arcT=0;
+  let arcPeak=0;
+  let waitingForSpeech=false;  // true while speech plays at named stop
+
+  setTimeout(()=>{playMarioTheme();},80);
+
+  const tick=()=>{
+    ctx.clearRect(0,0,mc.width,mc.height);
+    if(phase==='done'){mRAF=null;return;}
+
+    const target=pts[pidx];
+    const groundY=target.y-MARIO_H;
+
+    if(phase==='run'){
+      // Speed: named stops slow, fast stops medium, non-stops ultra-fast
+      const speed=target.isNamed?3.5:(target.isFast?12:24);
+
+      const dx=target.x-mx, dy=groundY-my;
+      const dist=Math.hypot(dx,dy);
+
+      if(dist<speed+1){
+        mx=target.x; my=groundY;
+        if(target.isStop){
+          phase='arc'; arcT=0;
+          arcPeak=target.isNamed?55:26;
+        } else {
+          pidx=Math.min(pidx+1,pts.length-1);
+          if(pidx===pts.length-1) phase='done';
+        }
+      } else {
+        mx+=dx/dist*speed;
+        my+=dy/dist*speed;
+      }
+      fTimer++; if(fTimer%7===0) frame++;
+      drawPixelMario(ctx,mx,my,SCALE,false,frame);
+
+    } else if(phase==='arc'){
+      const speed=target.isNamed?0.038:0.09;
+      arcT+=speed;
+      const t=Math.min(arcT,1);
+      const prevPt=pidx>0?pts[pidx-1]:pts[0];
+      const lx=prevPt.x+(target.x-prevPt.x)*t;
+      const chartY=(prevPt.y-MARIO_H)+(groundY-(prevPt.y-MARIO_H))*t;
+      const parabola=-Math.sin(t*Math.PI)*arcPeak;
+      mx=lx; my=chartY+parabola;
+
+      drawPixelMario(ctx,mx,my,SCALE,true,frame);
+      frame++;
+
+      if(t>=1){
+        mx=target.x; my=groundY;
+        playHit();
+        const popEl=spawnValuePop(target,wrapper);
+
+        if(target.isNamed){
+          // Speak and wait for speech to end before moving
+          const txt=buildSpeechText(target.yr,target.portVal);
+          speakThai(txt,1.05,()=>{
+            // speech done → remove popup, advance
+            if(popEl&&popEl.parentNode) popEl.remove();
+            waitingForSpeech=false;
+            phase='run';
+            if(pidx+1<pts.length) pidx++;
+            else phase='done';
+          });
+          waitingForSpeech=true;
+          phase='wait_speech';
+        } else {
+          // Fast stop: no speech, remove popup quickly
+          setTimeout(()=>{if(popEl&&popEl.parentNode)popEl.remove();},600);
+          phase='run';
+          if(pidx+1<pts.length) pidx++;
+          else phase='done';
+        }
+      }
+
+    } else if(phase==='wait_speech'){
+      // Mario stands still while speech plays
+      drawPixelMario(ctx,mx,my,SCALE,false,frame);
+      fTimer++; if(fTimer%12===0) frame++;
+      // waitingForSpeech will be cleared by speech.onend callback
+    }
+
+    mRAF=requestAnimationFrame(tick);
+  };
+  mRAF=requestAnimationFrame(tick);
+}
+
+function spawnValuePop(point,wrapper){
+  const pop=document.createElement('div');
+  pop.className='mario-val-pop';
+  const yrSpan=document.createElement('span');
+  yrSpan.className='pop-yr';
+  yrSpan.textContent=`ปีที่ ${point.yr}`;
+  const valSpan=document.createElement('span');
+  valSpan.className='pop-val';
+  valSpan.textContent=fB(point.portVal);
+  pop.appendChild(yrSpan);
+  pop.appendChild(valSpan);
+  pop.style.left=Math.max(4,point.x-52)+'px';
+  pop.style.top=(point.y-90)+'px';
+  // For named stops: no animation fade-out, stays until removed manually
+  if(point.isNamed){
+    pop.style.animation='mValPopIn .3s cubic-bezier(.2,1.4,.5,1) forwards';
+  }
+  wrapper.appendChild(pop);
+  return pop;  // caller handles removal
+}
+
+// ── Init ──
+D=[];
+buildTable(TOTAL_YEARS);
+renderChart();
+</script>
+</body>
+</html>
